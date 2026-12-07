@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glimmer · לוח הנתונים</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500&family=Poppins:wght@300&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0E0C0B;--surface:#1B1512;--line:rgba(255,255,255,.08);--ink:#F4EEE8;--muted:rgba(244,238,232,.58);--faint:rgba(244,238,232,.32);--accent:#F08A4B;--accent2:#F6B183;--grid:rgba(255,255,255,.06)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Heebo,sans-serif;font-weight:300}
+body{background:radial-gradient(80% 40% at 50% -6%,rgba(238,128,62,.42),rgba(150,62,28,.14) 45%,transparent 75%),var(--bg);min-height:100vh}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+h1{margin:0;font-size:30px;font-weight:300}
+h1 small{display:block;font-family:Poppins,Heebo;font-size:13px;letter-spacing:.12em;color:var(--accent2);margin-bottom:6px}
+.live{font-size:13px;color:var(--muted);display:flex;gap:10px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.banner{margin:0 0 16px;padding:10px 14px;border-radius:14px;background:rgba(240,138,75,.12);border:1px solid rgba(240,138,75,.35);font-size:14px;color:var(--accent2)}
+.card{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:24px;padding:18px 20px;position:relative}
+.card h2{margin:0 0 4px;font-size:18px;font-weight:400}
+.card p.sub{margin:0 0 14px;font-size:13px;color:var(--muted);line-height:1.5}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:760px){.g2{grid-template-columns:1fr}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.tile{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:20px;padding:14px 16px}
+.tile .v{font-size:32px;font-weight:200;line-height:1.1}
+.tile .l{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4}
+/* starfield */
+#sky{position:relative;height:540px;overflow:hidden;border-radius:24px;background:radial-gradient(60% 60% at 50% 50%,rgba(240,138,75,.10),transparent 70%),#0B0908;border:1px solid var(--line);cursor:grab;touch-action:none}
+#sky.drag{cursor:grabbing}
+#skyIn{position:absolute;left:0;top:0;width:1400px;height:1000px}
+.star{position:absolute;border-radius:50%;background-size:cover;background-position:center;transform:translate(-50%,-50%);transition:box-shadow .2s, transform .2s}
+.star:hover{transform:translate(-50%,-50%) scale(1.08);z-index:5}
+.star .lab{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:6px;font-size:12px;white-space:nowrap;color:var(--muted);pointer-events:none}
+.speck{position:absolute;width:2px;height:2px;border-radius:50%;background:rgba(244,238,232,.35)}
+.skylegend{position:absolute;bottom:0;right:0;left:0;padding:22px 16px 12px;display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);pointer-events:none;background:linear-gradient(180deg,transparent,rgba(11,9,8,.92) 55%)}
+.skylegend span{display:flex;align-items:center;gap:6px}
+/* bars */
+.bars{display:flex;flex-direction:column;gap:7px}
+.bar{display:grid;grid-template-columns:130px 1fr 64px;align-items:center;gap:10px;font-size:13px;padding:2px 0;border-radius:8px}
+.bar:hover{background:rgba(255,255,255,.03)}
+.bar .n{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .track{height:12px;position:relative}
+.bar .fill{position:absolute;inset:0 0 0 auto;height:12px;border-radius:4px 0 0 4px;background:var(--accent);min-width:2px}
+.bar .val{font-variant-numeric:tabular-nums;color:var(--ink);text-align:left;white-space:nowrap}
+.empty{font-size:14px;color:var(--faint);padding:24px 0;text-align:center}
+.swatches{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.sw{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.sw i{display:block;border-radius:50%;border:1px solid rgba(255,255,255,.18)}
+svg text{font-family:Heebo,sans-serif}
+.tblbtn{position:absolute;top:16px;left:16px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;font:inherit;font-size:12px;padding:4px 10px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:start}
+th{color:var(--muted);font-weight:400}
+#tip{position:fixed;pointer-events:none;z-index:50;background:#211A16;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;box-shadow:0 10px 30px rgba(0,0,0,.5);display:none;max-width:260px}
+#tip b{font-weight:400;color:var(--accent2)}
+.note{font-size:12px;color:var(--faint);margin-top:10px;line-height:1.5}
+footer{margin-top:28px;font-size:12px;color:var(--faint);line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><small>GLIMMER · DREAM DATA</small>החלומות של כולם</h1>
+    <div class="live"><span class="dot"></span><span id="updated">טוען…</span></div>
+  </header>
+  <div id="banner"></div>
+
+  <section class="card" style="padding:0;border:none;background:none">
+    <div id="sky"><div id="skyIn"></div>
+      <div class="skylegend"><span>● גודל הכוכב: כמה אנשים בחרו את הדימוי</span><span><i style="width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 2px var(--accent);display:inline-block"></i> טבעת כתומה: הדימוי הראשי של מישהו</span><span>הילה: כמה זמן התעכבו עליו במניפה</span><span>גררו כדי לזוז</span></div>
+    </div>
+  </section>
+
+  <div class="tiles" id="tiles"></div>
+
+  <div class="grid g2">
+    <section class="card"><h2>איפה אנשים מתעכבים</h2><p class="sub">זמן חציוני בכל מסך, לפי סדר המסע (נאסף ברקע)</p><div id="dwell"></div></section>
+    <section class="card"><h2>איפה מתלבטים</h2><p class="sub">10 המסכים שבהם הכי הרבה שינו תשובה: ממוצע שינויים למשתתף (נאסף ברקע)</p><div id="changes"></div></section>
+    <section class="card"><h2>הרגש בחלום</h2><p class="sub">כמה בחרו כל רגש (גלוי). בריחוף: עוצמה ממוצעת</p><div id="emo"></div></section>
+    <section class="card"><h2>צבעי החלומות</h2><p class="sub">הצבע שנבחר (גלוי). גודל העיגול: כמה בחרו בו</p><div id="colors"></div></section>
+    <section class="card"><h2>אמרו מול עשו · מתח</h2><p class="sub">כמה מתח דיווחו לפני השינה (גלוי) מול כמה פעמים שינו תשובות (סמוי)</p><div id="sc1"></div></section>
+    <section class="card"><h2>אמרו מול עשו · זכירה</h2><p class="sub">כמה פעמים אומרים שהם זוכרים חלומות (גלוי) מול כמה דימויים עברו במניפה לפני שבחרו (סמוי)</p><div id="sc2"></div></section>
+    <section class="card"><h2>על אילו דימויים נעצרו</h2><p class="sub">זמן ממוצע שהדימוי היה במרכז המניפה (סמוי)</p><div id="imgdwell"></div></section>
+    <section class="card"><h2>מה בחרו בסוף</h2><p class="sub">הדימויים שנבחרו (גלוי)</p><div id="imgchosen"></div></section>
+  </div>
+  <footer>הנתונים אנונימיים: הדף מקבל מהמסד רק סיכומים ונקודות בלי שמות, בלי מכשיר ובלי מזהה. הנתונים הגולמיים נמצאים ב־Supabase (Table Editor ← ייצוא CSV). הדף מתעדכן כל 20 שניות.</footer>
+</div>
+<div id="tip"></div>
+
+<script type="module">
+import { CONFIG } from './config.js';
+import { IMAGES } from './images.js';
+const $ = s => document.querySelector(s);
+const SAMPLE = new URLSearchParams(location.search).has('sample') || !CONFIG.url;
+const byR = Object.fromEntries(IMAGES.map(i => [i.r, i]));
+const SCREEN_HE = {Main:'פתיחה',Intro2:'עצמו עיניים',Age:'גיל',Gender:'מין',Recall:'זכירת חלומות',When:'מתי',Sleep:'שינה',BeforeSleep:'לפני השינה',Event:'אירוע',Morning:'בוקר',Body:'גוף',Senses:'חושים',Emotion:'רגש',Color:'צבע',Light:'אור',Tower:'מניפת דימויים',Constellation:'תתי דימויים',Interpretation:'פרשנות',Calm:'רגע לנשום',Rise:'תובנה',Space:'החלל',Map:'מפה',Insights:'תובנות',End:'סיום'};
+const TENSION = ['רגוע לגמרי','קצת','בינוני','גבוה','גבוה מאוד'];
+const RECALL = ['אף פעם','פחות מפעם בחודש','פעם בחודש','פעמיים־שלוש בחודש','פעם בשבוע','כמה פעמים בשבוע','כמעט כל בוקר'];
+
+// ---------- tooltip ----------
+const tip = $('#tip');
+function showTip(e, html){ tip.innerHTML = html; tip.style.display='block'; const x=Math.min(e.clientX+14, innerWidth-tip.offsetWidth-10), y=Math.min(e.clientY+14, innerHeight-tip.offsetHeight-10); tip.style.left=x+'px'; tip.style.top=y+'px'; }
+const hideTip = () => tip.style.display='none';
+function hoverable(el, html){ el.addEventListener('pointermove', e => showTip(e, html)); el.addEventListener('pointerleave', hideTip); }
+
+// ---------- sample data (clearly labelled) ----------
+function sample(){
+  let seed=7; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
+  const order=Object.keys(SCREEN_HE); const n=12;
+  const pts=[...Array(n)].map(()=>{ const t=Math.floor(rnd()*5), rc=Math.floor(rnd()*7); return { tension:TENSION[t], recall:RECALL[rc], emo:['פחד','בושה','זעם','אבל','משחק','שלווה'][Math.floor(rnd()*6)], intensity:+(0.3+rnd()*0.6).toFixed(2), changes:Math.round(t*1.6+rnd()*4), images_viewed:Math.round(14-rc*1.4+rnd()*6), total_ms:Math.round(150000+rnd()*240000), accepted_emotion:rnd()>.35 }; });
+  const images={}; pts.forEach(()=>{ const a=IMAGES[Math.floor(rnd()*rnd()*40)].r, b=IMAGES[Math.floor(rnd()*60)].r; images[a]=images[a]||{r:a,main:0,chosen:0}; images[a].main++; images[a].chosen++; images[b]=images[b]||{r:b,main:0,chosen:0}; images[b].chosen++; });
+  const emos={}; pts.forEach(p=>{ emos[p.emo]=emos[p.emo]||{emo:p.emo,n:0,s:0}; emos[p.emo].n++; emos[p.emo].s+=p.intensity; });
+  return { participants:n, completed:n-2, median_total_ms:236000,
+    screens: order.map((s,i)=>({screen:s, first_seq:i, visits:n, median_dwell_ms: Math.round((s==='Tower'?26000:s==='Emotion'?14000:s==='Color'?12000:s==='Intro2'?11000:4000)+rnd()*5000), avg_first_action_ms: Math.round(900+rnd()*2500), avg_changes:+((s==='Emotion'||s==='Color'||s==='Light')?1.5+rnd()*1.5:rnd()*0.8).toFixed(2), avg_drag_px: Math.round(rnd()*400), back_pct: Math.round(rnd()*15)})),
+    images:Object.values(images), image_dwell: IMAGES.slice(0,34).map(i=>({r:i.r, avg_ms:Math.round(400+rnd()*rnd()*5200), viewers:Math.ceil(rnd()*n)})),
+    emotions:Object.values(emos).map(e=>({emo:e.emo,n:e.n,avg_intensity:+(e.s/e.n).toFixed(2)})),
+    colors:[['שחור','#121212',4],['אדום','#d9483b',2],['כחול','#3f6fd1',2],['לבן','#f2f0ea',1],['סגול','#7b4bd1',1],['צהוב','#e8c547',1],['כתום','#ef8a3c',1]].map(([color,hex,n])=>({color,hex,n})),
+    suggestions:{emotion_accepted_pct:67, light_accepted_pct:50, top_image_pct:42}, points:pts };
+}
+async function load(){
+  if (SAMPLE) return sample();
+  const r = await fetch(CONFIG.url.replace(/\/$/,'')+'/rest/v1/rpc/glimmer_stats', { method:'POST', headers:{ apikey:CONFIG.key, Authorization:'Bearer '+CONFIG.key, 'Content-Type':'application/json' }, body:'{}' });
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+
+// ---------- starfield ----------
+let pan={x:0,y:0}, dragging=null;
+const sky=$('#sky'), skyIn=$('#skyIn');
+sky.addEventListener('pointerdown', e=>{ dragging={x:e.clientX-pan.x, y:e.clientY-pan.y}; sky.classList.add('drag'); sky.setPointerCapture(e.pointerId); });
+sky.addEventListener('pointermove', e=>{ if(!dragging) return; pan.x=Math.max(-(1400-sky.clientWidth), Math.min(0, e.clientX-dragging.x)); pan.y=Math.max(-(1000-sky.clientHeight), Math.min(0, e.clientY-dragging.y)); skyIn.style.transform=`translate(${pan.x}px,${pan.y}px)`; });
+sky.addEventListener('pointerup', ()=>{ dragging=null; sky.classList.remove('drag'); });
+function drawSky(d){
+  const chosen=Object.fromEntries((d.images||[]).map(i=>[i.r,i])), dwell=Object.fromEntries((d.image_dwell||[]).map(i=>[i.r,i]));
+  const maxC=Math.max(1,...Object.values(chosen).map(i=>i.chosen)), maxD=Math.max(1,...Object.values(dwell).map(i=>i.avg_ms));
+  let html=''; let seed=3; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
+  for(let k=0;k<160;k++) html+=`<i class="speck" style="left:${rnd()*1400}px;top:${rnd()*1000}px;opacity:${.2+rnd()*.6}"></i>`;
+  // most chosen in the middle, golden-angle spiral outwards
+  const ranked=IMAGES.slice().sort((a,b)=>((chosen[b.r]?.chosen||0)-(chosen[a.r]?.chosen||0)) || ((dwell[b.r]?.avg_ms||0)-(dwell[a.r]?.avg_ms||0)) || (b.pct||0)-(a.pct||0));
+  ranked.forEach((im,k)=>{
+    const c=chosen[im.r]?.chosen||0, m=chosen[im.r]?.main||0, dw=dwell[im.r]?.avg_ms||0;
+    const ang=k*2.39996, rad=26*Math.sqrt(k)*4.2, x=700+rad*Math.cos(ang)*1.25, y=500+rad*Math.sin(ang)*0.9;
+    const size=c? 46+64*Math.sqrt(c/maxC) : 22;
+    const halo=dw? Math.round(6+26*dw/maxD) : 0;
+    const shadow=[m? '0 0 0 2px #F08A4B':'0 0 0 1px rgba(255,255,255,.14)', halo? `0 0 ${halo}px ${Math.round(halo/3)}px rgba(240,138,75,${.25+.45*dw/maxD})`:''].filter(Boolean).join(',');
+    html+=`<div class="star" data-r="${im.r}" style="left:${x}px;top:${y}px;width:${size}px;height:${size}px;background-image:url(${im.img});box-shadow:${shadow};opacity:${c?1:(dw?.75:.38)};filter:${c?'none':'saturate(.5)'}">${c?`<span class="lab">${im.name}</span>`:''}</div>`;
+  });
+  skyIn.innerHTML=html;
+  skyIn.querySelectorAll('.star').forEach(el=>{ const im=byR[el.dataset.r], c=chosen[im.r], dw=dwell[im.r];
+    hoverable(el, `<b>${im.full}</b><br>נבחר: ${c?.chosen||0}${c?.main?` (ראשי אצל ${c.main})`:''}<br>זמן במניפה: ${dw? (dw.avg_ms/1000).toFixed(1)+' ש׳ בממוצע':'—'}<br>במחקר: ${im.pct!=null?im.pct+'% חלמו אותו':'—'} · ${im.emo}`); });
+  if(!pan.init){ pan={x:-(700-sky.clientWidth/2), y:-(500-sky.clientHeight/2), init:1}; skyIn.style.transform=`translate(${pan.x}px,${pan.y}px)`; }
+}
+
+// ---------- generic pieces ----------
+function bars(el, rows, fmt, tipFn){
+  if(!rows.length){ el.innerHTML='<div class="empty">עוד אין נתונים</div>'; return; }
+  const max=Math.max(...rows.map(r=>r.v),1e-9);
+  el.innerHTML=`<div class="bars">${rows.map((r,i)=>`<div class="bar" data-i="${i}"><span class="n" title="${r.label}">${r.label}</span><span class="track"><span class="fill" style="width:${Math.max(.5,100*r.v/max)}%"></span></span><span class="val">${fmt(r.v)}</span></div>`).join('')}</div>`;
+  el.querySelectorAll('.bar').forEach(b=>hoverable(b, tipFn(rows[+b.dataset.i])));
+  addTable(el, rows.map(r=>[r.label, fmt(r.v)]));
+}
+function addTable(el, rows){
+  const card=el.closest('.card'); let btn=card.querySelector('.tblbtn');
+  if(!btn){ btn=document.createElement('button'); btn.className='tblbtn'; btn.textContent='טבלה'; card.appendChild(btn); }
+  btn.onclick=()=>{ let t=el.querySelector('table'); if(t){ t.remove(); btn.textContent='טבלה'; return; } t=document.createElement('table'); t.innerHTML=rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join(''); el.appendChild(t); btn.textContent='הסתר טבלה'; };
+}
+function pearson(xs, ys){ const n=xs.length; if(n<3) return null; const mx=xs.reduce((a,b)=>a+b)/n, my=ys.reduce((a,b)=>a+b)/n; let sxy=0,sx=0,sy=0; for(let i=0;i<n;i++){ sxy+=(xs[i]-mx)*(ys[i]-my); sx+=(xs[i]-mx)**2; sy+=(ys[i]-my)**2; } return sx&&sy? sxy/Math.sqrt(sx*sy) : null; }
+function scatter(el, pts, xs, xKey, yKey, yLabel, xLabel){
+  const P=pts.filter(p=>xs.indexOf(p[xKey])>=0 && p[yKey]!=null);
+  if(!P.length){ el.innerHTML='<div class="empty">עוד אין נתונים</div>'; return; }
+  const W=480,H=260,L=70,R=40,T=12,B=60, step=Math.max(1,Math.ceil(Math.max(1,...P.map(p=>p[yKey]))/4)), ymax=step*4;
+  const X=i=>L+(W-L-R)*(xs.length===1?.5:i/(xs.length-1)), Y=v=>T+(H-T-B)*(1-v/ymax);
+  // jitter equal points so none hide
+  const seen={};
+  let svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${yLabel} מול ${xLabel}">`;
+  for(let g=0; g<=4; g++){ const v=step*g, y=Y(v); svg+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${L-8}" y="${y+4}" font-size="11" fill="var(--faint)" text-anchor="end" direction="ltr">${Math.round(v)}</text>`; }
+  xs.forEach((l,i)=>{ svg+=`<text x="${X(i)}" y="${H-B+18}" font-size="11" fill="var(--muted)" text-anchor="middle">${l.replace('פחות מפעם בחודש','נדיר').replace('פעמיים־שלוש בחודש','2-3 בחודש').replace('כמה פעמים בשבוע','כמה בשבוע').replace('כמעט כל בוקר','כל בוקר').replace('פעם בחודש','בחודש').replace('פעם בשבוע','בשבוע')}</text>`; });
+  svg+=`<text x="${(W+L)/2}" y="${H-10}" font-size="11" fill="var(--faint)" text-anchor="middle">${xLabel} (גלוי)</text>`;
+  P.forEach((p,k)=>{ const xi=xs.indexOf(p[xKey]); const key=xi+':'+p[yKey]; const j=(seen[key]=(seen[key]||0)+1)-1; const cx=X(xi)+(j%2?1:-1)*Math.ceil(j/2)*9, cy=Y(p[yKey]);
+    svg+=`<circle class="pt" data-k="${k}" cx="${cx}" cy="${cy}" r="6" fill="var(--accent)" stroke="var(--bg)" stroke-width="2"/><circle class="hit" data-k="${k}" cx="${cx}" cy="${cy}" r="14" fill="transparent"/>`; });
+  svg+='</svg>';
+  const r=pearson(P.map(p=>xs.indexOf(p[xKey])), P.map(p=>p[yKey]));
+  const say = r==null? 'צריך לפחות 3 נסיינים כדי לראות כיוון.' : Math.abs(r)<.2? `כמעט אין קשר (r = ${r.toFixed(2)}, n = ${P.length}).` : `${r>0?'ככל שהדיווח עולה, גם ההתנהגות עולה':'ככל שהדיווח עולה, ההתנהגות יורדת'} (r = ${r.toFixed(2)}, n = ${P.length}). במדגם קטן זה כיוון, לא הוכחה.`;
+  el.innerHTML=svg+`<div class="note">ציר אנכי: ${yLabel} (סמוי). ${say}</div>`;
+  el.querySelectorAll('.hit').forEach(c=>{ const p=P[+c.dataset.k]; hoverable(c, `${xLabel}: <b>${p[xKey]}</b><br>${yLabel}: <b>${p[yKey]}</b>${p.emo?`<br>רגש: ${p.emo}`:''}`); });
+  addTable(el, P.map(p=>[p[xKey], p[yKey]]));
+}
+
+function render(d){
+  $('#banner').innerHTML = SAMPLE ? `<div class="banner">${CONFIG.url?'אלה נתוני דוגמה מומצאים, להמחשה בלבד.':'אין עדיין חיבור למסד הנתונים, אז מוצגים נתוני דוגמה מומצאים, להמחשה בלבד.'}</div>` : '';
+  drawSky(d);
+  const s=d.suggestions||{}, fmtPct=v=>v==null?'—':v+'%';
+  $('#tiles').innerHTML=[
+    [d.participants??0,'משתתפים'],[d.completed??0,'סיימו את כל המסע'],[d.median_total_ms? Math.round(d.median_total_ms/60000*10)/10+' דק׳':'—','זמן חציוני למסע'],
+    [fmtPct(s.emotion_accepted_pct),'השאירו את הרגש שהגוף הציע'],[fmtPct(s.light_accepted_pct),'בחרו את האור שהוצע לרגש'],[fmtPct(s.top_image_pct),'בחרו את הדימוי הראשון במניפה']
+  ].map(([v,l])=>`<div class="tile"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+  const sc=(d.screens||[]).filter(x=>SCREEN_HE[x.screen]).sort((a,b)=>Object.keys(SCREEN_HE).indexOf(a.screen)-Object.keys(SCREEN_HE).indexOf(b.screen));
+  bars($('#dwell'), sc.map(x=>({label:SCREEN_HE[x.screen], v:(x.median_dwell_ms||0)/1000, x})), v=>v.toFixed(1)+' ש׳',
+    r=>`<b>${r.label}</b><br>זמן חציוני: ${r.v.toFixed(1)} ש׳<br>עד הפעולה הראשונה: ${((r.x.avg_first_action_ms||0)/1000).toFixed(1)} ש׳<br>חזרו למסך: ${r.x.back_pct||0}%<br>ביקורים: ${r.x.visits}`);
+  bars($('#changes'), sc.filter(x=>x.avg_changes>0).sort((a,b)=>b.avg_changes-a.avg_changes).slice(0,10).map(x=>({label:SCREEN_HE[x.screen], v:+x.avg_changes, x})), v=>v.toFixed(1),
+    r=>`<b>${r.label}</b><br>שינויי תשובה בממוצע: ${r.v.toFixed(2)}<br>גרירה ממוצעת: ${r.x.avg_drag_px||0} פיקסלים`);
+  bars($('#emo'), (d.emotions||[]).filter(e=>e.emo).sort((a,b)=>b.n-a.n).map(e=>({label:e.emo, v:e.n, e})), v=>String(v),
+    r=>`<b>${r.label}</b><br>${r.v} משתתפים<br>עוצמה ממוצעת: ${Math.round((r.e.avg_intensity||0)*100)}%`);
+  const cols=(d.colors||[]).filter(c=>c.color).sort((a,b)=>b.n-a.n), cmax=Math.max(1,...cols.map(c=>c.n));
+  $('#colors').innerHTML = cols.length? `<div class="swatches">${cols.map((c,i)=>`<div class="sw" data-i="${i}"><i style="width:${24+40*Math.sqrt(c.n/cmax)}px;height:${24+40*Math.sqrt(c.n/cmax)}px;background:${c.hex||'#888'}"></i>${c.color} · ${c.n}</div>`).join('')}</div>` : '<div class="empty">עוד אין נתונים</div>';
+  $('#colors').querySelectorAll('.sw').forEach(el=>{ const c=cols[+el.dataset.i]; hoverable(el, `<b>${c.color}</b><br>${c.n} משתתפים`); });
+  if(cols.length) addTable($('#colors'), cols.map(c=>[c.color, c.n]));
+  scatter($('#sc1'), d.points||[], TENSION, 'tension', 'changes', 'שינויי תשובה', 'מתח לפני השינה');
+  scatter($('#sc2'), d.points||[], RECALL, 'recall', 'images_viewed', 'דימויים שנצפו במניפה', 'זכירת חלומות');
+  bars($('#imgdwell'), (d.image_dwell||[]).sort((a,b)=>b.avg_ms-a.avg_ms).slice(0,12).map(x=>({label:byR[x.r]?.name||x.r, v:x.avg_ms/1000, x})), v=>v.toFixed(1)+' ש׳',
+    r=>`<b>${byR[r.x.r]?.full||''}</b><br>${r.v.toFixed(1)} ש׳ בממוצע במרכז<br>${r.x.viewers} צפו בו`);
+  bars($('#imgchosen'), (d.images||[]).sort((a,b)=>b.chosen-a.chosen).slice(0,12).map(x=>({label:byR[x.r]?.name||x.r, v:x.chosen, x})), v=>String(v),
+    r=>`<b>${byR[r.x.r]?.full||''}</b><br>נבחר ${r.v} פעמים<br>ראשי אצל ${r.x.main}<br>במחקר: ${byR[r.x.r]?.pct??'—'}%`);
+  $('#updated').textContent = (SAMPLE?'נתוני דוגמה · ':'מתעדכן חי · ') + new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+}
+async function tick(){ try{ render(await load()); }catch(e){ $('#updated').textContent='שגיאה בטעינה'; $('#banner').innerHTML=`<div class="banner">לא הצלחתי לקרוא מהמסד: ${String(e.message).slice(0,160)}</div>`; } }
+tick(); if(!SAMPLE) setInterval(tick, 20000);
+</script>
+</body>
+</html>

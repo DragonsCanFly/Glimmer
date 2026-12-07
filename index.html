@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0E0C0B">
+<title>Glimmer · Catch Your Dream</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;700&family=Poppins:wght@300&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;background:#0E0C0B;overflow:hidden;overscroll-behavior:none}
+  body{display:flex;align-items:center;justify-content:center;font-family:Heebo,sans-serif;-webkit-tap-highlight-color:transparent}
+  #stage{width:calc(390px * var(--scale,1));height:calc(844px * var(--scale,1));position:relative;overflow:hidden}
+  #frame{width:390px;height:844px;transform:scale(var(--scale,1));transform-origin:top left;position:absolute;left:0;top:0}
+  @media (min-width:600px){#stage{border-radius:28px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.06)}}
+  button,a{touch-action:manipulation}
+</style>
+</head>
+<body>
+<div id="stage"><div id="frame"></div></div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
