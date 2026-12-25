@@ -61,6 +61,7 @@ class Tracker {
     try { b = JSON.parse(next || '{}'); } catch (e) { }
     if (!this.cur) return;
     for (const k of Object.keys(b)) {
+      if (k === 'imgsPicked') continue;              // internal flag, not an answer
       if (!(k in a)) continue;                       // first time a value is set is not a change
       if (JSON.stringify(a[k]) === JSON.stringify(b[k])) continue;
       const t = now(), last = this.lastChange[k] || 0;
@@ -142,3 +143,13 @@ class Tracker {
   }
 }
 export const tracker = new Tracker();
+
+// Aggregate stats for the end-of-journey report (anon may call glimmer_stats: totals only, no rows).
+window.__getStats = function () {
+  if (!CONFIG.url || !CONFIG.key) return Promise.resolve(null);
+  return fetch(CONFIG.url.replace(/\/$/, '') + '/rest/v1/rpc/glimmer_stats', {
+    method: 'POST',
+    headers: { apikey: CONFIG.key, Authorization: 'Bearer ' + CONFIG.key, 'Content-Type': 'application/json' },
+    body: '{}'
+  }).then(r => r.ok ? r.json() : null).catch(() => null);
+};

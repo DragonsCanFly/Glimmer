@@ -113,8 +113,11 @@ function screenComponent(name) {
 class App extends PComponent {
   constructor(p) {
     super(p);
-    const start = (location.hash || '').slice(1);
+    // A fresh load always begins at the opening screen; '?dev' keeps the #Screen jump for testing.
+    let dev = false; try { dev = /[?&]dev\b/.test(location.search || ''); } catch (e) {}
+    const start = dev ? (location.hash || '').slice(1) : '';
     this.state = { screen: SCREENS[start] ? start : FIRST, n: 0 };
+
     window.addEventListener('popstate', () => { const s = (location.hash || '').slice(1); if (SCREENS[s] && s !== this.state.screen) this.show(s, true); });
     tracker.enter(this.state.screen);
   }
